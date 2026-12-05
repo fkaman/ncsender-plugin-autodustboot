@@ -990,6 +990,9 @@ function zoneTick() {
   var entry = secondsToZone(zone.paths, zone.lineSec, st.line || 0, m.pos, m.wco, rects, rates);
 
   var action = decideZone(zone.state, entry, inZone, settings, (now - zone.changedAt) / 1000);
+  // Lines not read yet look like "no zone ahead": stay up until they're in.
+  if (action === 'down' && zone.parser && !zone.parser.done
+      && zone.paths.length < (st.line || 0) + ZONE_MAX_LINES_AHEAD) action = null;
   if (action === 'up') {
     bootGoto(safe);
     zone.state = 'up';

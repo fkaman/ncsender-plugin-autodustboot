@@ -205,6 +205,25 @@ describe('runtime', () => {
     buildInitialConfig({ mode: 'wireless', zonesEnabled: true, zones: [RAIL], safeLiftMm: 20 });
   });
 
+  test('stays up while a long program is still being read after a resume', () => {
+    const lines = ['G90 G21 G1 F600', 'G0 X0 Y100'];
+    for (let i = 0; i < 30000; i++) lines.push(`G1 X${i % 2} Y100`);
+    lines.push('G1 X290 Y100');
+    host.program = { text: lines.join('\n'), lineSec: lines.map(() => 0.01), stamp: 'long' };
+    host.boot = `status pos=${SAFE} expand=40000 state=idle`;
+    host.state.line = lines.length;
+    onAfterJobEnd(null);
+    onBeforeCommand([{ command: 'N1 G0 X0 Y100', isOriginal: true }], { jobRunning: true }, settings());
+    host.sent = [];
+    for (let tick = 0; tick < 12; tick++) {
+      zone.changedAt = 0;
+      at(1);
+    }
+    assert.ok(zone.parser.done);
+    assert.equal(zone.state, 'up');
+    assert.ok(!host.sent.includes('goto:40000'), host.sent.join());
+  });
+
   test('nothing happens with zones off', () => {
     buildInitialConfig({ mode: 'wireless', zonesEnabled: false, zones: [RAIL] });
     at(274);
