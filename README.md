@@ -4,6 +4,14 @@
 
 Automatically manages dust boot retraction and expansion during CNC operations. This plugin intercepts G-code commands and injects retract/expand sequences at appropriate times to prevent the dust boot from interfering with tool changes, homing, and rapid positioning moves.
 
+## Changes From the Original
+
+This is a fork of [siganberg/ncsender-plugin-autodustboot](https://github.com/siganberg/ncsender-plugin-autodustboot), up to date with its v0.3.18. It adds the following, all for wireless mode:
+
+- **Z travel compensation** - For a dust boot mounted on the Z gantry, the boot is raised as the spindle plunges, so it stays at about the same height above the surface. It is off by default, see [Z Travel Compensation](#z-travel-compensation-wireless-only).
+- **Safe zones work with Z travel compensation** - The boot goes to the higher of the zone safe height and the compensated position.
+- **Safe zones fix for long programs** - Safe zones read a program in slices, and lines not read yet looked like "no zone ahead". A raised boot could drop just before a zone, for example when resuming far into a long file. The boot now stays up until the program has been read far enough. A boot that is already down is not covered: until the reading catches up, it may not lift for a zone.
+
 ## Features
 
 - **Automatic Retraction on Tool Change** - Retracts the dust boot before M6 or $TLS tool change commands
